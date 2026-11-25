@@ -1,0 +1,10 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.env
+
+# Editores y sistema
+.vscode/
+.idea/
+.DS_Store
