@@ -7,6 +7,8 @@ opcional y el pipeline las descarta.
 """
 
 from datetime import datetime
+from typing import Annotated
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -105,3 +107,13 @@ class HouseFeatures(BaseModel):
 class PredictionResponse(BaseModel):
     prediction: float = Field(description="SalePrice estimado en dólares.")
     timestamp: datetime = Field(description="Momento (UTC) en que se recibió la solicitud.")
+
+
+class RowPredictionResponse(BaseModel):
+    uuid: UUID = Field(description="Identificador único generado para esta predicción.")
+    prediction: float = Field(description="SalePrice estimado en dólares.")
+    timestamp: datetime = Field(description="Momento (UTC) en que se recibió la solicitud.")
+
+
+# Entrada de /predict_multiple_rows: arreglo con al menos una fila.
+HouseFeaturesList = Annotated[list[HouseFeatures], Field(min_length=1)]

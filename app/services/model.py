@@ -19,17 +19,20 @@ class PricingModel:
         self.features = metadata["features"]
         self.categorical = set(metadata["categorical_features"])
 
-    def predict_one(self, row: dict) -> float:
-        frame = pd.DataFrame([row])
+    def predict_many(self, rows: list[dict]) -> list[float]:
+        frame = pd.DataFrame(rows)
         missing = set(self.features) - set(frame.columns)
         if missing:
             raise ValueError(f"Faltan columnas requeridas por el modelo: {sorted(missing)}")
-        # El pipeline filtra las columnas del modelo. Con una sola fila un null deja la
-        # columna como object, así que se fijan los tipos que tenía en el entrenamiento.
+        # El pipeline filtra las columnas del modelo. Si una columna llega toda en null
+        # queda como object, así que se fijan los tipos que tenía en el entrenamiento.
         X = frame[self.features].astype(
             {col: ("str" if col in self.categorical else "float64") for col in self.features}
         )
-        return float(np.expm1(self.pipeline.predict(X))[0])
+        return np.expm1(self.pipeline.predict(X)).tolist()
+
+    def predict_one(self, row: dict) -> float:
+        return self.predict_many([row])[0]
 
 
 @lru_cache
