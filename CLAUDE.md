@@ -29,10 +29,10 @@ API en FastAPI para servir en línea las predicciones de `SalePrice` (Kaggle Hou
 ## Estructura
 
 - `app/main.py`: crea la app FastAPI.
-- `app/api/routes.py`: endpoints `GET /health`, `POST /saludar` (ejemplo: `{"name"}` → `{"mensaje"}`) y `POST /predict_one_row` (fila cruda → `{"prediction", "timestamp"}`, timestamp UTC de la solicitud).
+- `app/api/routes.py`: endpoints `GET /health`, `POST /saludar` (ejemplo: `{"name"}` → `{"mensaje"}`), `POST /predict_one_row` (fila cruda → `{"prediction", "timestamp"}`, timestamp UTC de la solicitud) y `POST /predict_multiple_rows` (arreglo de filas, mínimo 1 → arreglo de `{"uuid", "prediction", "timestamp"}` en el mismo orden; uuid4 por fila y el mismo timestamp de la solicitud para todas).
 - `app/core/config.py`: `Settings` (nombre, versión, `model_dir`).
 - `app/schemas/`: `prediction.py` (`HouseFeatures` con las 80 columnas, `PredictionResponse`) y `saludo.py`.
-- `app/services/model.py`: `PricingModel` y `get_model()` (carga única con `lru_cache`): selecciona `features`, fija tipos, predice y aplica `expm1`.
+- `app/services/model.py`: `PricingModel` y `get_model()` (carga única con `lru_cache`): `predict_many` selecciona `features`, fija tipos, predice en una sola llamada y aplica `expm1`; `predict_one` lo reutiliza.
 - `proyecto_pd/features.py`: copia de la clase custom del pipeline.
 - `models/`: `model.joblib` (pipeline) y `model_metadata.json` (alias, versión, run_id, `features`, `categorical_features`).
 - `scripts/export_champion.py`: exporta el alias `champion-*` del registry a `models/`. Usa mlflow y pyyaml (no están en `requirements.txt`): correrlo con `env_house_pricing_a` desde la raíz del repo.
