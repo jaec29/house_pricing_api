@@ -10,6 +10,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app/ app/
+COPY proyecto_pd/ proyecto_pd/
 COPY models/ models/
 
 EXPOSE 8000
